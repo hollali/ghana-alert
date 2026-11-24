@@ -19,11 +19,14 @@ export function configureNotifications() {
   });
 
   if (Platform.OS === 'android') {
-    void Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNEL_ID, {
+    Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNEL_ID, {
       name: 'GhanaAlert',
       importance: AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
       lightColor: colors.primary,
+    }).catch(() => {
+      // Notification channel creation may fail in Expo Go;
+      // local notifications still work.
     });
   }
 }
