@@ -17,7 +17,6 @@ import { AppHeader } from '@/src/components/AppHeader';
 import { EmptyState } from '@/src/components/EmptyState';
 import { ErrorState } from '@/src/components/ErrorState';
 import { InfoCard } from '@/src/components/InfoCard';
-import { PrimaryButton } from '@/src/components/PrimaryButton';
 import { PriorityBanner } from '@/src/components/PriorityBanner';
 import { Screen } from '@/src/components/Screen';
 import { Skeleton } from '@/src/components/Skeleton';
@@ -26,7 +25,7 @@ import { categoryNames, categoryStyles } from '@/src/data/categories';
 import { useAlert } from '@/src/hooks/useAlerts';
 import { strings } from '@/src/strings';
 import { useSavedStore } from '@/src/store/savedStore';
-import { colors, fonts, radius } from '@/src/theme/tokens';
+import { colors, fonts, radius, ripple } from '@/src/theme/tokens';
 import { timeAgo } from '@/src/utils/timeAgo';
 
 export default function AlertDetailScreen() {
@@ -98,6 +97,7 @@ export default function AlertDetailScreen() {
         <>
           <Pressable
             onPress={handleShare}
+            android_ripple={{ color: ripple.neutral, borderless: true }}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={strings.common.share}
@@ -107,6 +107,7 @@ export default function AlertDetailScreen() {
           </Pressable>
           <Pressable
             onPress={handleBookmark}
+            android_ripple={{ color: ripple.neutral, borderless: true }}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={isBookmarked ? strings.alertDetail.unsave : strings.alertDetail.save}
@@ -120,6 +121,7 @@ export default function AlertDetailScreen() {
           </Pressable>
           <Pressable
             onPress={openMenu}
+            android_ripple={{ color: ripple.neutral, borderless: true }}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={strings.alertDetail.menu}
@@ -148,7 +150,7 @@ export default function AlertDetailScreen() {
         <StatusBar style="dark" />
         {header}
         <View style={styles.skeleton}>
-          <Skeleton height={48} borderRadius={radius.md} />
+          <Skeleton width={140} height={32} borderRadius={radius.pill} />
           <Skeleton width="88%" height={26} />
           <Skeleton width="60%" height={26} />
           <Skeleton width="45%" height={16} />
@@ -193,22 +195,14 @@ export default function AlertDetailScreen() {
       >
         <PriorityBanner priority={alert.priority} />
 
-        <Text style={styles.title} numberOfLines={2}>
-          {alert.title}
-        </Text>
+        <Text style={styles.title}>{alert.title}</Text>
 
         <View style={styles.metaRow}>
-          <View
-            style={[
-              styles.categoryChip,
-              { backgroundColor: `${categoryColor}1F`, borderColor: `${categoryColor}33` },
-            ]}
-          >
-            <Text style={[styles.categoryChipText, { color: categoryColor }]}>
-              {categoryNames[alert.category]}
-            </Text>
-          </View>
-          <Text style={styles.time}>{timeAgo(alert.publishedAt)}</Text>
+          <View style={[styles.categoryDot, { backgroundColor: categoryColor }]} />
+          <Text style={[styles.categoryName, { color: categoryColor }]}>
+            {categoryNames[alert.category]}
+          </Text>
+          <Text style={styles.time}>· {timeAgo(alert.publishedAt)}</Text>
         </View>
 
         <Text style={styles.body}>{alert.body}</Text>
@@ -237,11 +231,11 @@ export default function AlertDetailScreen() {
         )}
 
         {!!alert.recommendedActions?.length && (
-          <InfoCard title={strings.alertDetail.actions} tone="info">
+          <InfoCard title={strings.alertDetail.actions}>
             <View style={styles.bullets}>
               {alert.recommendedActions.map((action) => (
                 <View key={action} style={styles.bulletRow}>
-                  <View style={styles.bullet} />
+                  <Text style={styles.bulletChar}>•</Text>
                   <Text style={styles.bulletText}>{action}</Text>
                 </View>
               ))}
@@ -254,16 +248,12 @@ export default function AlertDetailScreen() {
         </Text>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        <PrimaryButton label={strings.alertDetail.share} onPress={handleShare} />
-      </View>
-
       <Snackbar
         visible={!!snack}
         message={snack ?? ''}
         onDismiss={() => setSnack(null)}
         duration={2500}
-        bottomOffset={72 + insets.bottom}
+        bottomOffset={insets.bottom}
       />
     </Screen>
   );
@@ -297,17 +287,15 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: -4,
   },
-  categoryChip: {
-    height: 26,
-    paddingHorizontal: 10,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+  categoryDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
-  categoryChipText: {
+  categoryName: {
     fontFamily: fonts.semibold,
     fontSize: 12,
+    lineHeight: 16,
   },
   time: {
     fontFamily: fonts.regular,
@@ -344,12 +332,11 @@ const styles = StyleSheet.create({
     gap: 9,
     alignItems: 'flex-start',
   },
-  bullet: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.info,
-    marginTop: 7,
+  bulletChar: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.textMuted,
   },
   bulletText: {
     flex: 1,
@@ -363,16 +350,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.textMuted,
   },
-  footer: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
   iconButton: {
-    width: 40,
-    height: 44,
+    width: 44,
+    minHeight: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },

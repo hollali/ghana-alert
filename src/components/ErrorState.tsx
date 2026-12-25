@@ -18,9 +18,12 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <View style={styles.container}>
-      <View style={styles.iconCircle}>
-        <Ionicons name="cloud-offline-outline" size={34} color={colors.danger} />
-      </View>
+      <Ionicons
+        name="cloud-offline-outline"
+        size={40}
+        color={colors.danger}
+        style={styles.icon}
+      />
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
       {onRetry && (
@@ -43,13 +46,7 @@ const styles = StyleSheet.create({
     paddingVertical: 48,
     gap: 10,
   },
-  iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: '#FDECEC',
-    alignItems: 'center',
-    justifyContent: 'center',
+  icon: {
     marginBottom: 4,
   },
   title: {

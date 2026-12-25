@@ -43,7 +43,7 @@ export default function AboutScreen() {
         </View>
 
         <View style={styles.missionCard}>
-          <Text style={styles.mission}>“{strings.about.mission}”</Text>
+          <Text style={styles.mission}>{strings.about.mission}</Text>
         </View>
 
         <Text style={styles.footer}>

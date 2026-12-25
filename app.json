@@ -9,7 +9,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.ghanaalert",
+      "bundleIdentifier": "com.mycompany.ghanaalert",
       "infoPlist": {
         "NSPrivacyTrackingUsageDescription": "This app does not track you.",
         "NSLocationWhenInUseUsageDescription": "Used to show alerts relevant to your area.",
@@ -17,7 +17,7 @@
       }
     },
     "android": {
-      "package": "app.ghanaalert",
+      "package": "com.mycompany.ghanaalert",
       "icon": "./assets/images/icon.png",
       "adaptiveIcon": {
         "backgroundColor": "#14306B",
@@ -75,10 +75,15 @@
           "microphonePermission": false
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "privacyPolicyUrl": "https://mycompany.com/privacy",
+      "termsOfServiceUrl": "https://mycompany.com/terms"
     }
   }
 }

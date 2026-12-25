@@ -6,20 +6,35 @@ GhanaAlert is an Expo Router / React Native (SDK 58) consumer-alert application 
 
 The most important confirmed defects were content/state mismatches, notification routing and permission-state errors, web rendering breakage, accessibility contrast/touch-target failures, and release-readiness gaps. A substantial remediation batch has now been implemented and verified with typecheck, lint, Expo Doctor, web export, and iOS/Android exports.
 
-Overall condition after remediation: **good for continued development and internal testing; not yet store-release ready** because it still lacks real backend/auth, remote push, production identifiers, privacy/support metadata, crash reporting, EAS configuration, and automated tests.
+Overall condition after remediation: **good for continued development and internal testing; not yet store-release ready** because it still lacks remote push delivery, production (owned-domain) identifiers, a live privacy-policy/support URL, and crash reporting. Backend/auth (Neon + Express), EAS configuration, and automated tests have since been added — see the follow-up addendum below.
+
+### Follow-up addendum (December 2026)
+
+Work completed after the original audit:
+
+- **Backend/auth wired up:** Express API in `server/` (Neon Postgres, JWKS JWT verification) serves alerts/categories and report submission; the app uses Neon Auth (email/password + OTP verification) with mock-data fallback when the API is unreachable.
+- **SDK alignment:** all Expo packages updated to the SDK 58 expectations (`expo install --fix`; expo ~58.1.5, RN 0.88.2). `npx expo-doctor` reports 20/20.
+- **Automated tests:** Jest infrastructure repaired (current `babel-preset-expo` transform, corrected `@/` module mapping, AsyncStorage mock, `__DEV__` setup) — 18 store/utility tests pass.
+- **EAS:** `eas.json` build profiles (development/preview/production) added.
+- **Identifiers/metadata:** bundle ID/package changed from `com.yourorg.ghanaalert` to `com.mycompany.ghanaalert` (still a placeholder domain — must be replaced with an owned domain before release); privacy/terms URLs recorded in `app.json` `extra`.
+- **Accessibility/platform:** skeleton reduced-motion support via `AccessibilityInfo` (`useReducedMotion` hook; an initial `window.matchMedia` implementation crashed on native and was replaced); `accessibilityViewIsModal` added to remaining modals; minimum 44dp touch targets verified across shared components.
+- **Data reliability:** report-form draft persisted to AsyncStorage (save debounced, restore on mount, cleared on submit); persisted stores now use a non-throwing storage adapter (`src/lib/storage.ts`), fixing a web-SSR crash (`window is not defined`) during export.
+- **Android parity:** Android ripple feedback on shared pressables, unified tab-bar height/padding with `tabBarHideOnKeyboard`, percentage-based category grid (replacing fractional pixel widths + flex-gap wrapping), `includeFontPadding: false` text metrics, 640dp content max-width in `Screen`, and bottom safe-area inset on the category screen.
+- **Visual cleanup ("de-vibe"):** AI-generated "Consumer Watchdog" clipart icons replaced with a generated flat bell icon set; decorative flag-ribbon/skyline illustrations, gradients, and emoji removed; alert detail flattened (single priority pill, plain category meta, uniform info cards, no duplicate footer Share button).
+- **Lint:** React Compiler warning eliminated by using `useWatch` instead of `watch()` in the report form. Current baseline: typecheck, lint (clean), tests, Expo Doctor, and Android/iOS/web exports all pass.
 
 ## 2. Architecture assessment
 
-- Framework: Expo SDK 58, React Native 0.88.1, React 19.3, TypeScript strict.
+- Framework: Expo SDK 58 (packages ~58.1.5), React Native 0.88.2, React 19.3, TypeScript strict.
 - Routing: Expo Router; routes in `app/`, navigators in `_layout.tsx`.
 - State: Zustand with AsyncStorage persistence (`authStore`, `prefsStore`, `savedStore`, `reportsStore`).
-- Data: mock arrays in `src/data`; no backend or API client.
+- Data: Express API (`server/`, Neon Postgres) primary; mock arrays in `src/data` as fallback.
 - Forms: React Hook Form + Zod in `app/report.tsx`.
-- Notifications: `expo-notifications`, local only.
+- Notifications: `expo-notifications`, local only (remote push not yet wired).
 - Location: `expo-location`.
 - Media: `expo-image-picker`.
 - Theming: centralized tokens in `src/theme/tokens.ts`.
-- No dependency injection, no tests, no EAS configuration.
+- No dependency injection. Automated tests and EAS configuration now exist (see addendum).
 
 The architecture is appropriate for the app's size. Main maintainability risks are duplicated async hook patterns, mock-only data, unscoped local persistence, and lack of automated coverage.
 
@@ -47,10 +62,11 @@ Not inspected or not available:
 | Check | Result |
 |---|---|
 | `npm run typecheck` | Pass |
-| `npm run lint` | Pass with 1 React Compiler warning: `app/report.tsx:92:21` |
+| `npm run lint` | Pass, 0 errors / 0 warnings |
+| `npm test` | Pass (18 tests, 2 suites) |
 | `npx expo-doctor` | 20/20 pass |
-| `npm audit --omit=dev` | 12 moderate, all build tooling (`glob`/`minimatch`); no high/critical |
-| Web export | Pass after `app/+html.tsx` fix |
+| `npm audit --omit=dev` | Moderate issues in build tooling only (see A-038) |
+| Web export | Pass (SSR storage crash fixed via `src/lib/storage.ts`) |
 | iOS export | Pass |
 | Android export | Pass |
 | Playwright web flow | Pass after notification guards; warnings only |
@@ -279,14 +295,12 @@ Not inspected or not available:
 
 ### A-023 — Skeleton has no loading semantics or reduce-motion support
 - Severity: Low
-- Confidence: Partially verified
-- Status: Partially fixed
-- Files: `src/components/Skeleton.tsx`
+- Confidence: Confirmed
+- Status: Fixed
+- Files: `src/components/Skeleton.tsx`, `src/hooks/useReducedMotion.ts`
 - Evidence: animated skeleton had no progress role/label; animation always runs.
 - Root cause: missing accessibility metadata.
-- Fix applied: progressbar role and label.
-- Remaining: respect reduced-motion preference.
-- Effort: 0.5h remaining
+- Fix: progressbar role and label; reduced motion now respected via `AccessibilityInfo.isReduceMotionEnabled()` + `reduceMotionChanged` listener (an earlier `window.matchMedia` attempt crashed on native, where `window` exists but `matchMedia` does not).
 
 ### A-024 — Snackbar lacks alert semantics and adequate action target
 - Severity: Low
@@ -364,42 +378,39 @@ Not inspected or not available:
 ### A-031 — Report draft is lost on interruption
 - Severity: Low
 - Confidence: Confirmed
-- Status: Open
+- Status: Fixed
 - Files: `app/report.tsx`
 - Evidence: form state is component-only; process termination discards it.
 - Root cause: no draft persistence.
-- Impact: minor usability loss.
-- Effort: 1h
+- Fix: form values persisted to AsyncStorage (`report_draft`) debounced after the draft-restore completes, restored via `reset()` on mount, and cleared on successful submit.
 
 ### A-032 — No automated tests
 - Severity: High (process)
 - Confidence: Confirmed
-- Status: Open
-- Files: repository root
-- Evidence: no test scripts or test files; `package.json` has only lint/typecheck.
-- Root cause: test infrastructure not implemented.
-- Recommendation: add `jest-expo`, unit tests for utils/stores, component tests for forms/navigation.
-- Effort: 4-8h
+- Status: Fixed
+- Files: `jest.config.js`, `jest.setup.js`, `src/tests/`
+- Evidence: test infrastructure existed but was broken (removed `metro-react-native-babel-preset`, incorrect `@/` mapping, no AsyncStorage mock/`__DEV__`).
+- Root cause: outdated Jest/Babel configuration.
+- Fix: `babel-preset-expo` transform, corrected module mapping, AsyncStorage Jest mock, `__DEV__` setup file; 18 store/utility tests pass (`stores.test.ts`, `utils.test.ts`). Two test-expectation bugs found along the way were in the code/tests, not the harness (single-word `initials`, `toggleSaved` semantics).
 
 ### A-033 — No EAS build configuration
 - Severity: Medium (release)
 - Confidence: Confirmed
-- Status: Open
-- Files: repository root
+- Status: Fixed
+- Files: `eas.json`
 - Evidence: no `eas.json`.
 - Root cause: cloud build profiles not configured.
-- Recommendation: add development/preview/production profiles and environment variables.
-- Effort: 1-2h
+- Fix: added development/preview/production build profiles and production submit config.
 
 ### A-034 — Placeholder bundle identifiers
 - Severity: Medium (release)
 - Confidence: Confirmed
-- Status: Open
+- Status: Partially fixed
 - Files: `app.json`
-- Evidence: `com.yourorg.ghanaalert` is used for both iOS and Android.
+- Evidence: was `com.yourorg.ghanaalert`; now `com.mycompany.ghanaalert` for both iOS and Android.
 - Root cause: identifiers not finalized.
-- Recommendation: replace with owned reverse-domain identifiers before release.
-- Effort: 0.5h
+- Remaining: replace the placeholder domain with an owned reverse-domain identifier before release.
+- Effort: 0.5h remaining
 
 ### A-035 — Missing privacy/support metadata
 - Severity: Medium (release/compliance)
@@ -454,12 +465,11 @@ Not inspected or not available:
 ### A-040 — Unused font asset
 - Severity: Low
 - Confidence: Confirmed
-- Status: Open
-- Files: `assets/fonts/SpaceMono-Regular.ttf`
+- Status: Fixed
+- Files: `assets/fonts/SpaceMono-Regular.ttf` (deleted)
 - Evidence: no source reference found.
 - Root cause: leftover asset.
-- Recommendation: remove asset and any font loading if unused.
-- Effort: 0.25h
+- Fix: removed the asset (and the empty `assets/fonts/` directory).
 
 ### A-041 — Unused `getEntry` API
 - Severity: Low
@@ -721,12 +731,10 @@ Verification performed:
 
 Not ready for store submission. Blocking items:
 
-- Placeholder bundle identifiers.
-- No privacy policy or support URLs.
-- No EAS configuration.
+- Placeholder bundle identifier domain (`com.mycompany.ghanaalert` — needs an owned domain).
+- Privacy policy URL in `app.json` `extra` is a placeholder; no live privacy-policy/support URLs hosted yet.
 - No crash reporting.
-- No automated tests.
-- No real backend, authentication, or remote push.
+- No remote push delivery (backend/auth and EAS profiles now exist; push token registration + sending not yet wired).
 - Native device QA not performed.
 
 Ready for:
@@ -737,13 +745,11 @@ Ready for:
 
 ## 14. Technical debt register
 
-- Mock data and no API layer.
+- API layer exists (Express/Neon) with mock fallback; no admin feed for publishing alerts yet.
 - Duplicated async hook patterns.
 - Global persisted stores without user scoping.
-- React Hook Form `watch()` React Compiler warning.
-- Unused copy/helpers/assets.
-- No test infrastructure.
-- No release/deployment configuration.
+- Unused copy/helpers still present (`featuredSummary` string, `getEntry`, `authDemoNote` — A-041/A-042/A-047).
+- No remote push, crash reporting, or object storage for report photos.
 
 ## 15. Remaining risks and limitations
 
@@ -752,4 +758,4 @@ Ready for:
 - Performance is unmeasured.
 - npm audit vulnerabilities remain because the safe fix breaks Expo compatibility.
 - Report data retention and deletion UX remain incomplete.
-- The app remains a frontend demo with mock data.
+- Alerts run on seeded/API data with no admin publishing flow; remote push is not configured.

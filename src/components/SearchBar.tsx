@@ -9,7 +9,7 @@ import {
   type TextInputProps,
 } from 'react-native';
 
-import { colors, fonts, radius } from '@/src/theme/tokens';
+import { colors, fonts, radius, ripple } from '@/src/theme/tokens';
 
 interface SearchBarProps extends Pick<TextInputProps, 'autoFocus' | 'returnKeyType'> {
   value?: string;
@@ -36,6 +36,7 @@ export const SearchBar = forwardRef<TextInputRef, SearchBarProps>(function Searc
     return (
       <Pressable
         onPress={onPress}
+        android_ripple={{ color: ripple.neutral }}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? placeholder}
         style={({ pressed }) => [styles.container, pressed && styles.pressed]}
@@ -68,9 +69,10 @@ export const SearchBar = forwardRef<TextInputRef, SearchBarProps>(function Searc
       {!!value && (
         <Pressable
           onPress={() => onChangeText?.('')}
-          hitSlop={12}
+          android_ripple={{ color: ripple.neutral, borderless: true }}
           accessibilityRole="button"
           accessibilityLabel="Clear search"
+          style={styles.clearButton}
         >
           <Ionicons name="close-circle" size={18} color={colors.gray} />
         </Pressable>
@@ -81,7 +83,7 @@ export const SearchBar = forwardRef<TextInputRef, SearchBarProps>(function Searc
 
 const styles = StyleSheet.create({
   container: {
-    height: 48,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -93,6 +95,14 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.75,
+  },
+  clearButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -8,
   },
   placeholder: {
     flex: 1,

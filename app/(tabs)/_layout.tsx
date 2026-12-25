@@ -1,33 +1,34 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Platform } from 'react-native';
 
 import { colors, fonts } from '@/src/theme/tokens';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
-  const isAndroid = Platform.OS === 'android';
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
-          height: isAndroid ? 56 + insets.bottom : 64 + insets.bottom,
-          paddingTop: isAndroid ? 4 : 6,
-          paddingBottom: insets.bottom + 4,
+          // Same height on both platforms; the bottom inset (Android gesture
+          // bar / iPhone home indicator) is added once via height+padding.
+          height: 64 + insets.bottom,
+          paddingTop: 6,
+          paddingBottom: insets.bottom,
           backgroundColor: colors.surface,
           borderTopWidth: 1,
           borderTopColor: colors.border,
-          elevation: isAndroid ? 4 : 0,
+          elevation: 4,
         },
         tabBarLabelStyle: {
           fontFamily: fonts.medium,
           fontSize: 11,
-          marginTop: isAndroid ? 0 : 2,
+          marginTop: 2,
         },
       }}
     >

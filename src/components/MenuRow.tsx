@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts } from '@/src/theme/tokens';
+import { colors, fonts, ripple } from '@/src/theme/tokens';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -28,6 +28,7 @@ export function MenuRow({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
+      android_ripple={{ color: ripple.neutral }}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       <View style={styles.iconWrap}>

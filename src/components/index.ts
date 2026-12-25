@@ -5,7 +5,6 @@ export { Chip } from './Chip';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { FormField } from './FormField';
-export { AccraSkyline, GhanaFlagRibbon } from './Illustrations';
 export { InfoCard } from './InfoCard';
 export { Logo } from './Logo';
 export { MenuRow } from './MenuRow';

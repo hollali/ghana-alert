@@ -1,38 +1,18 @@
-import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { cardShadow, colors, fonts, radius } from '@/src/theme/tokens';
+import { colors, fonts, radius } from '@/src/theme/tokens';
 
 interface InfoCardProps {
   title: string;
   children: ReactNode;
-  tone?: 'default' | 'info';
   style?: StyleProp<ViewStyle>;
 }
 
-export function InfoCard({ title, children, tone = 'default', style }: InfoCardProps) {
-  const isInfo = tone === 'info';
-
+export function InfoCard({ title, children, style }: InfoCardProps) {
   return (
-    <View
-      style={[
-        styles.card,
-        isInfo ? styles.infoCard : styles.defaultCard,
-        isInfo ? null : cardShadow,
-        style,
-      ]}
-    >
-      <View style={styles.headingRow}>
-        {isInfo && (
-          <View style={styles.infoIcon}>
-            <Ionicons name="information" size={13} color="#FFFFFF" />
-          </View>
-        )}
-        <Text style={[styles.title, isInfo ? styles.infoTitle : styles.defaultTitle]}>
-          {title}
-        </Text>
-      </View>
+    <View style={[styles.card, style]}>
+      <Text style={styles.title}>{title}</Text>
       {children}
     </View>
   );
@@ -41,39 +21,16 @@ export function InfoCard({ title, children, tone = 'default', style }: InfoCardP
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     padding: 16,
     gap: 12,
   },
-  defaultCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  infoCard: {
-    backgroundColor: '#EAF2FF',
-  },
-  headingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  infoIcon: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.info,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   title: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semibold,
     fontSize: 15,
+    lineHeight: 20,
     color: colors.text,
-  },
-  defaultTitle: {
-    color: colors.text,
-  },
-  infoTitle: {
-    color: colors.primary,
   },
 });

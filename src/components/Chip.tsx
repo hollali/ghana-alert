@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, fonts, radius } from '@/src/theme/tokens';
+import { colors, fonts, radius, ripple } from '@/src/theme/tokens';
 
 interface ChipProps {
   label: string;
@@ -16,6 +16,9 @@ export function Chip({ label, selected = false, onPress, accessibilityLabel }: C
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={accessibilityLabel ?? label}
+      android_ripple={{
+        color: selected ? ripple.onPrimary : ripple.primary,
+      }}
       hitSlop={8}
       style={({ pressed }) => [
         styles.base,

@@ -1,11 +1,10 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useRef } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GhanaFlagRibbon } from '@/src/components/Illustrations';
+import { Logo } from '@/src/components/Logo';
 import { strings } from '@/src/strings';
 import { useAuthStore } from '@/src/store/authStore';
 import { colors, fonts } from '@/src/theme/tokens';
@@ -40,16 +39,11 @@ export default function SplashRoute() {
   );
 
   return (
-    <LinearGradient colors={[colors.primary, colors.primaryDark]} style={styles.container}>
+    <View style={styles.container}>
       <StatusBar style="light" />
 
       <View style={styles.content}>
-        <Image
-          source={require('@/assets/images/splash-icon.png')}
-          style={styles.splashImage}
-          resizeMode="contain"
-          accessibilityLabel="GhanaAlert"
-        />
+        <Logo size={88} />
         <Text style={styles.wordmark}>
           <Text style={styles.white}>Ghana</Text>
           <Text style={styles.amber}>Alert</Text>
@@ -60,31 +54,25 @@ export default function SplashRoute() {
         </View>
       </View>
 
-      <GhanaFlagRibbon height={250} />
-
       <Text
         style={[styles.footer, { bottom: insets.bottom + 20 }]}
         accessibilityRole="text"
       >
         {strings.splashFooter}
       </Text>
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    overflow: 'hidden',
+    backgroundColor: colors.primary,
   },
   content: {
     flex: 1,
     alignItems: 'center',
     paddingTop: '30%',
-  },
-  splashImage: {
-    width: 160,
-    height: 160,
   },
   wordmark: {
     marginTop: 18,

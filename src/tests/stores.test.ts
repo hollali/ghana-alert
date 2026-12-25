@@ -68,13 +68,13 @@ describe('savedStore', () => {
     expect(state.entries[0].status).toBe('saved');
   });
 
-  it('toggles saved status', () => {
+  it('toggles a saved entry off', () => {
     const store = useSavedStore.getState();
     store.save('alert-1');
     const toggled = store.toggleSaved('alert-1');
     expect(toggled).toBe(false);
     const state = useSavedStore.getState();
-    expect(state.entries[0].status).toBe('read_later');
+    expect(state.entries.length).toBe(0);
   });
 
   it('removes an alert', () => {

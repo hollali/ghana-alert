@@ -7,7 +7,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors, fonts, radius } from '@/src/theme/tokens';
+import { colors, fonts, radius, ripple } from '@/src/theme/tokens';
 
 interface PrimaryButtonProps {
   label: string;
@@ -33,6 +33,9 @@ export function PrimaryButton({
   return (
     <Pressable
       onPress={onPress}
+      android_ripple={{
+        color: variant === 'primary' ? ripple.onPrimary : ripple.primary,
+      }}
       disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}

@@ -10,7 +10,7 @@ import { Screen } from '@/src/components/Screen';
 import { strings } from '@/src/strings';
 import { useAuthStore } from '@/src/store/authStore';
 import { usePrefsStore } from '@/src/store/prefsStore';
-import { cardShadow, colors, fonts, radius } from '@/src/theme/tokens';
+import { cardShadow, colors, fonts, radius, ripple } from '@/src/theme/tokens';
 import { initials } from '@/src/utils/greeting';
 
 export default function ProfileScreen() {
@@ -34,6 +34,7 @@ export default function ProfileScreen() {
           <Text style={styles.title}>{strings.profile.title}</Text>
           <Pressable
             onPress={() => router.push('/settings/notifications')}
+            android_ripple={{ color: ripple.primary, borderless: true }}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="Settings"
@@ -132,7 +133,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   header: {
-    height: 40,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -145,6 +146,7 @@ const styles = StyleSheet.create({
   gear: {
     width: 44,
     height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: -8,
@@ -209,7 +211,8 @@ const styles = StyleSheet.create({
     marginLeft: 56,
   },
   logout: {
-    height: 48,
+    minHeight: 48,
+    paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 4,

@@ -2,10 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useState, useEffect } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import {
   ActivityIndicator,
   Alert,
@@ -79,7 +80,7 @@ export default function ReportScreen() {
     control,
     handleSubmit,
     setValue,
-    watch,
+    reset,
     formState: { errors },
   } = useForm<ReportForm>({
     resolver: zodResolver(schema),
@@ -91,8 +92,55 @@ export default function ReportScreen() {
     },
   });
 
-  const issueType = watch('issueType');
-  const location = watch('location');
+  const issueType = useWatch({ control, name: 'issueType' });
+  const titleValue = useWatch({ control, name: 'title' });
+  const descriptionValue = useWatch({ control, name: 'description' });
+  const locationValue = useWatch({ control, name: 'location' });
+
+  const [draftRestored, setDraftRestored] = useState(false);
+
+  // Restore a saved draft (if any) once on mount.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const saved = await AsyncStorage.getItem('report_draft');
+        if (saved && !cancelled) {
+          const parsed = JSON.parse(saved) as Partial<ReportForm>;
+          reset({
+            issueType: parsed.issueType ?? 'product-safety',
+            title: parsed.title ?? '',
+            description: parsed.description ?? '',
+            location: parsed.location ?? '',
+          });
+        }
+      } catch (e) {
+        console.warn('Failed to restore report draft', e);
+      } finally {
+        if (!cancelled) setDraftRestored(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [reset]);
+
+  // Persist the draft (debounced) so it survives accidental dismissal.
+  useEffect(() => {
+    if (!draftRestored) return;
+    const id = setTimeout(() => {
+      AsyncStorage.setItem(
+        'report_draft',
+        JSON.stringify({
+          issueType,
+          title: titleValue,
+          description: descriptionValue,
+          location: locationValue,
+        }),
+      ).catch(() => {});
+    }, 500);
+    return () => clearTimeout(id);
+  }, [draftRestored, issueType, titleValue, descriptionValue, locationValue]);
 
   const [issueOpen, setIssueOpen] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
@@ -183,6 +231,7 @@ export default function ReportScreen() {
         location: values.location || undefined,
         photoUri: photoUri ?? undefined,
       });
+      await AsyncStorage.removeItem('report_draft').catch(() => {});
       setSubmitting(false);
       setSuccess(true);
     } catch {
@@ -371,7 +420,7 @@ export default function ReportScreen() {
         visible={locationOpen}
         title={strings.report.locationTitle}
         options={locationOptions}
-        selected={location}
+        selected={locationValue}
         onClose={() => setLocationOpen(false)}
         onSelect={(value) => {
           if (value === '__current') {
@@ -444,7 +493,8 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   select: {
-    height: 48,
+    minHeight: 48,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,

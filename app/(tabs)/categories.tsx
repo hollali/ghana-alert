@@ -85,11 +85,12 @@ const styles = StyleSheet.create({
     paddingTop: 6,
   },
   title: {
-    height: 40,
+    minHeight: 40,
     fontFamily: fonts.bold,
     fontSize: 22,
+    lineHeight: 28,
     color: colors.text,
-    textAlignVertical: 'center',
+    paddingVertical: 6,
   },
   list: {
     paddingHorizontal: 16,

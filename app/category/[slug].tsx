@@ -33,7 +33,7 @@ export default function CategoryScreen() {
   );
 
   return (
-    <Screen edges={['top']} background={colors.background}>
+    <Screen edges={['top', 'bottom']} background={colors.background}>
       <StatusBar style="dark" />
       <AppHeader
         title={category?.name ?? strings.categories.title}

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { fonts, radius } from '@/src/theme/tokens';
+import { colors, fonts, radius } from '@/src/theme/tokens';
 
 interface SnackbarProps {
   visible: boolean;
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   action: {
     fontFamily: fonts.semibold,
     fontSize: 14,
-    color: '#F5A623',
+    color: colors.accent,
   },
   actionButton: {
     minHeight: 44,

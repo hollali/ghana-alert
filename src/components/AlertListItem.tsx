@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CategoryIcon } from '@/src/components/CategoryIcon';
 import { categoryNames } from '@/src/data/categories';
-import { cardShadow, colors, fonts, radius } from '@/src/theme/tokens';
+import { cardShadow, colors, fonts, radius, ripple } from '@/src/theme/tokens';
 import type { Alert } from '@/src/types';
 import { timeAgo } from '@/src/utils/timeAgo';
 
@@ -25,6 +25,7 @@ export function AlertListItem({
   return (
     <Pressable
       onPress={onPress}
+      android_ripple={{ color: ripple.neutral }}
       accessibilityRole="button"
       accessibilityLabel={`${alert.title}. ${categoryNames[alert.category]}, ${timeAgo(alert.publishedAt)}.`}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
@@ -50,6 +51,7 @@ export function AlertListItem({
       {right === 'bookmark' && (
         <Pressable
           onPress={onRightPress}
+          android_ripple={{ color: ripple.primary, borderless: true }}
           hitSlop={10}
           accessibilityRole="button"
           accessibilityLabel={bookmarked ? 'Remove bookmark' : 'Bookmark alert'}
@@ -105,6 +107,7 @@ const styles = StyleSheet.create({
   bookmark: {
     width: 44,
     height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: -8,

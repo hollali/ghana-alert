@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts, radius } from '@/src/theme/tokens';
+import { colors, fonts, radius, ripple } from '@/src/theme/tokens';
 
 interface SegmentedControlProps {
   segments: string[];
@@ -23,6 +23,9 @@ export function SegmentedControl({
           <Pressable
             key={segment}
             onPress={() => onChange(index)}
+            android_ripple={{
+              color: selected ? ripple.onPrimary : ripple.primary,
+            }}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             accessibilityLabel={segment}

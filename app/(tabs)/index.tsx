@@ -1,14 +1,7 @@
 import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CategoryIcon } from '@/src/components/CategoryIcon';
 import { Logo } from '@/src/components/Logo';
@@ -18,7 +11,7 @@ import { featuredAlert } from '@/src/data/alerts';
 import { categories } from '@/src/data/categories';
 import { strings } from '@/src/strings';
 import { useAuthStore } from '@/src/store/authStore';
-import { cardShadow, colors, fonts, radius } from '@/src/theme/tokens';
+import { cardShadow, colors, fonts, radius, ripple } from '@/src/theme/tokens';
 import type { CategorySlug } from '@/src/types';
 import { firstName, greeting } from '@/src/utils/greeting';
 
@@ -31,10 +24,10 @@ const homeCategorySlugs: CategorySlug[] = [
   'other',
 ];
 
+const SCREEN_PADDING = 16;
+
 export default function HomeScreen() {
-  const { width } = useWindowDimensions();
   const user = useAuthStore((state) => state.user);
-  const tileWidth = (width - 32 - 32) / 3;
 
   return (
     <Screen edges={['top']} background={colors.background}>
@@ -45,7 +38,7 @@ export default function HomeScreen() {
       >
         <View style={styles.header}>
           <View style={styles.brand}>
-            <Logo size={28} showRays={false} />
+            <Logo size={28} />
             <Text style={styles.brandText}>
               <Text style={styles.navy}>Ghana</Text>
               <Text style={styles.amber}>Alert</Text>
@@ -54,6 +47,7 @@ export default function HomeScreen() {
           <Pressable
             onPress={() => router.push('/alerts')}
             hitSlop={10}
+            android_ripple={{ color: ripple.primary, borderless: true }}
             accessibilityRole="button"
             accessibilityLabel="View alerts"
             style={styles.bellButton}
@@ -64,9 +58,8 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.greetingBlock}>
-          <Text style={styles.greeting}>{greeting()}</Text>
-          <Text style={styles.greetingName}>
-            {firstName(user?.name ?? 'Friend')} <Text style={styles.wave}>👋</Text>
+          <Text style={styles.greeting} accessibilityRole="header">
+            {`${greeting()}\n${firstName(user?.name ?? 'Friend')}`}
           </Text>
           <Text style={styles.safeLine}>{strings.home.safe}</Text>
         </View>
@@ -81,6 +74,7 @@ export default function HomeScreen() {
 
         <Pressable
           onPress={() => router.push(`/alert/${featuredAlert.id}`)}
+          android_ripple={{ color: ripple.onPrimary }}
           accessibilityRole="button"
           accessibilityLabel={`${strings.home.featured}. ${featuredAlert.title}. ${strings.home.viewDetails}`}
           style={({ pressed }) => [styles.banner, pressed && styles.pressed]}
@@ -97,31 +91,33 @@ export default function HomeScreen() {
           </View>
         </Pressable>
 
-        <View style={styles.grid}>
-          {homeCategorySlugs.map((slug) => {
-            const category = categories.find((item) => item.slug === slug);
-            if (!category) return null;
-            return (
-              <Pressable
-                key={slug}
-                onPress={() => router.push(`/category/${slug}`)}
-                accessibilityRole="button"
-                accessibilityLabel={category.name}
-                style={({ pressed }) => [
-                  styles.tile,
-                  { width: tileWidth },
-                  pressed && styles.pressed,
-                ]}
-              >
-                <View style={styles.tileIcon}>
-                  <CategoryIcon slug={slug} size={56} />
-                </View>
-                <Text style={styles.tileLabel} numberOfLines={2}>
-                  {category.name}
-                </Text>
-              </Pressable>
-            );
-          })}
+        <View style={styles.categoriesSection}>
+          <Text style={styles.sectionTitle} accessibilityRole="header">
+            {strings.home.categories}
+          </Text>
+          <View style={styles.grid}>
+            {homeCategorySlugs.map((slug) => {
+              const category = categories.find((item) => item.slug === slug);
+              if (!category) return null;
+              return (
+                <Pressable
+                  key={slug}
+                  onPress={() => router.push(`/category/${slug}`)}
+                  android_ripple={{ color: ripple.primary }}
+                  accessibilityRole="button"
+                  accessibilityLabel={category.name}
+                  style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+                >
+                  <View style={styles.tileIcon}>
+                    <CategoryIcon slug={slug} size={56} />
+                  </View>
+                  <Text style={styles.tileLabel} numberOfLines={2}>
+                    {category.name}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
       </ScrollView>
     </Screen>
@@ -130,12 +126,12 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    paddingHorizontal: 16,
+    paddingHorizontal: SCREEN_PADDING,
     paddingBottom: 32,
     gap: 18,
   },
   header: {
-    height: 48,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -149,6 +145,7 @@ const styles = StyleSheet.create({
   brandText: {
     fontFamily: fonts.bold,
     fontSize: 18,
+    lineHeight: 24,
     letterSpacing: -0.3,
   },
   navy: {
@@ -160,6 +157,7 @@ const styles = StyleSheet.create({
   bellButton: {
     width: 44,
     height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: -8,
@@ -182,20 +180,14 @@ const styles = StyleSheet.create({
   greeting: {
     fontFamily: fonts.bold,
     fontSize: 22,
+    lineHeight: 28,
     color: colors.text,
-  },
-  greetingName: {
-    fontFamily: fonts.bold,
-    fontSize: 22,
-    color: colors.text,
-  },
-  wave: {
-    fontSize: 22,
   },
   safeLine: {
     marginTop: 4,
     fontFamily: fonts.regular,
     fontSize: 14,
+    lineHeight: 20,
     color: colors.textMuted,
   },
   banner: {
@@ -222,6 +214,7 @@ const styles = StyleSheet.create({
   bannerTitle: {
     fontFamily: fonts.bold,
     fontSize: 16,
+    lineHeight: 21,
     color: '#FFFFFF',
   },
   bannerSummary: {
@@ -234,15 +227,34 @@ const styles = StyleSheet.create({
     marginTop: 2,
     fontFamily: fonts.semibold,
     fontSize: 13,
+    lineHeight: 18,
     color: '#FFFFFF',
+  },
+  categoriesSection: {
+    gap: 12,
+  },
+  sectionTitle: {
+    fontFamily: fonts.semibold,
+    fontSize: 18,
+    lineHeight: 24,
+    // Android-only: drop the extra font padding iOS doesn't apply, so the
+    // heading sits at the same height/spacing on both platforms.
+    includeFontPadding: false,
+    color: colors.text,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 16,
-    marginTop: 2,
+    // Negative margins cancel the tiles' horizontal gutter padding so the
+    // outer icons stay flush with the screen padding (16) on both platforms.
+    // Percentage-width columns (below) avoid the fractional-pixel + flex-gap
+    // wrapping differences between iOS and Android layout engines.
+    marginHorizontal: -6,
   },
   tile: {
+    width: '33.333%',
+    paddingHorizontal: 6,
+    marginBottom: 16,
     alignItems: 'center',
     gap: 8,
     paddingVertical: 4,
@@ -259,6 +271,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     fontSize: 12,
     lineHeight: 16,
+    includeFontPadding: false,
     textAlign: 'center',
     color: colors.text,
   },

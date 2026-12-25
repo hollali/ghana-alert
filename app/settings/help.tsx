@@ -173,10 +173,11 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   emailButton: {
-    height: 48,
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     gap: 8,
     borderRadius: radius.md,
     backgroundColor: colors.primary,

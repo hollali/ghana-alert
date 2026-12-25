@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { safeStorage } from '@/src/lib/storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -263,7 +263,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'ghanaalert-auth',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => safeStorage),
       partialize: (state) => ({
         hasSeenOnboarding: state.hasSeenOnboarding,
         user: state.isLoggedIn ? state.user : null,

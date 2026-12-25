@@ -20,6 +20,9 @@ export const colors = {
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 
+/** Max width for screen content on tablets/foldables/web (phones are narrower). */
+export const contentMaxWidth = 640;
+
 export const radius = { sm: 8, md: 12, lg: 16, pill: 999 };
 
 export const fonts = {
@@ -46,6 +49,13 @@ export const categoryColors: Record<CategorySlug, string> = {
   'consumer-rights': colors.teal,
   other: colors.gray,
 };
+
+/** Android ripple feedback colors (ignored on iOS/web). */
+export const ripple = {
+  onPrimary: 'rgba(255, 255, 255, 0.28)',
+  primary: 'rgba(20, 48, 107, 0.12)',
+  neutral: 'rgba(17, 24, 39, 0.08)',
+} as const;
 
 export const cardShadow = {
   shadowColor: '#000000',

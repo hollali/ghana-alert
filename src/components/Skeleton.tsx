@@ -7,7 +7,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-
+import { useReducedMotion } from '@/src/hooks/useReducedMotion';
 import { colors, radius } from '@/src/theme/tokens';
 
 interface SkeletonProps {
@@ -18,9 +18,12 @@ interface SkeletonProps {
 }
 
 export function Skeleton({ width = '100%', height = 14, borderRadius = 6, style }: SkeletonProps) {
-  const opacity = useMemo(() => new Animated.Value(0.45), []);
+  const reducedMotion = useReducedMotion();
+
+  const opacity = useMemo(() => new Animated.Value(reducedMotion ? 1 : 0.45), [reducedMotion]);
 
   useEffect(() => {
+    if (reducedMotion) return;
     const animation = Animated.loop(
       Animated.sequence([
         Animated.timing(opacity, {
@@ -37,7 +40,7 @@ export function Skeleton({ width = '100%', height = 14, borderRadius = 6, style 
     );
     animation.start();
     return () => animation.stop();
-  }, [opacity]);
+  }, [reducedMotion, opacity]);
 
   return (
     <Animated.View

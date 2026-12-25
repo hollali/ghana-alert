@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts } from '@/src/theme/tokens';
+import { colors, fonts, ripple } from '@/src/theme/tokens';
 
 interface AppHeaderProps {
   title?: string;
@@ -40,6 +40,7 @@ export function AppHeader({
             <Pressable
               onPress={handleBack}
               hitSlop={10}
+              android_ripple={{ color: ripple.neutral, borderless: true }}
               accessibilityRole="button"
               accessibilityLabel="Go back"
               style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
@@ -64,7 +65,7 @@ export function AppHeader({
 
 const styles = StyleSheet.create({
   container: {
-    height: 52,
+    minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,

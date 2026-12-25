@@ -1,11 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AccraSkyline } from '@/src/components/Illustrations';
 import { Logo } from '@/src/components/Logo';
 import { PrimaryButton } from '@/src/components/PrimaryButton';
 import { strings } from '@/src/strings';
@@ -26,7 +24,7 @@ export default function WelcomeScreen() {
   };
 
   return (
-    <LinearGradient colors={['#DCEBFC', '#F4F9FF', '#FFFFFF']} style={styles.container}>
+    <View style={styles.container}>
       <StatusBar style="dark" />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <ScrollView
@@ -54,28 +52,30 @@ export default function WelcomeScreen() {
             ))}
           </View>
 
-          <View style={styles.illustration} pointerEvents="none">
-            <AccraSkyline />
-          </View>
-
           <View style={styles.footer}>
             <PrimaryButton label={strings.onboarding.getStarted} onPress={goToRegister} />
             <View style={styles.loginRow}>
               <Text style={styles.loginPrompt}>{strings.onboarding.alreadyHaveAccount} </Text>
-              <Pressable onPress={goToLogin} hitSlop={8} accessibilityRole="link">
+              <Pressable
+                onPress={goToLogin}
+                accessibilityRole="link"
+                accessibilityLabel={strings.onboarding.logIn}
+                style={styles.loginButton}
+              >
                 <Text style={styles.loginLink}>{strings.onboarding.logIn}</Text>
               </Pressable>
             </View>
           </View>
         </ScrollView>
       </SafeAreaView>
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.background,
   },
   safe: {
     flex: 1,
@@ -135,15 +135,10 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     color: '#334155',
   },
-  illustration: {
-    flex: 1,
-    minHeight: 120,
-    justifyContent: 'flex-end',
-    marginTop: 8,
-  },
   footer: {
+    marginTop: 'auto',
     paddingHorizontal: 24,
-    paddingTop: 16,
+    paddingTop: 24,
     gap: 16,
   },
   loginRow: {
@@ -156,6 +151,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 14,
     color: colors.textMuted,
+  },
+  loginButton: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 8,
   },
   loginLink: {
     fontFamily: fonts.bold,

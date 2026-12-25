@@ -22,9 +22,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <View style={styles.container}>
-      <View style={styles.iconCircle}>
-        <Ionicons name={icon} size={34} color={colors.primary} />
-      </View>
+      <Ionicons name={icon} size={40} color={colors.primary} style={styles.icon} />
       <Text style={styles.title}>{title}</Text>
       {!!message && <Text style={styles.message}>{message}</Text>}
       {!!actionLabel && onAction && (
@@ -47,13 +45,7 @@ const styles = StyleSheet.create({
     paddingVertical: 48,
     gap: 10,
   },
-  iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: '#EAF2FF',
-    alignItems: 'center',
-    justifyContent: 'center',
+  icon: {
     marginBottom: 4,
   },
   title: {

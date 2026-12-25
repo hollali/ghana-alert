@@ -11,7 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { strings } from '@/src/strings';
-import { colors, fonts } from '@/src/theme/tokens';
+import { colors, fonts, ripple } from '@/src/theme/tokens';
 
 export interface SheetOption {
   value: string;
@@ -46,6 +46,7 @@ export function OptionSheet({
       transparent
       animationType="slide"
       statusBarTranslucent
+      accessibilityViewIsModal
       onRequestClose={onClose}
     >
       <View style={styles.root}>
@@ -60,9 +61,11 @@ export function OptionSheet({
             <Text style={styles.title}>{title}</Text>
             <Pressable
               onPress={onClose}
+              android_ripple={{ color: ripple.neutral, borderless: true }}
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel={strings.common.close}
+              style={styles.closeButton}
             >
               <Ionicons name="close" size={22} color={colors.textMuted} />
             </Pressable>
@@ -75,6 +78,7 @@ export function OptionSheet({
                 <Pressable
                   key={option.value}
                   onPress={() => onSelect(option.value)}
+                  android_ripple={{ color: ripple.neutral }}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
                   accessibilityLabel={option.label}
@@ -137,6 +141,14 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.text,
+  },
+  closeButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -8,
   },
   row: {
     minHeight: 52,

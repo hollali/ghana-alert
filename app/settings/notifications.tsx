@@ -22,7 +22,7 @@ import { categories } from '@/src/data/categories';
 import { useAlerts } from '@/src/hooks/useAlerts';
 import { strings } from '@/src/strings';
 import { usePrefsStore } from '@/src/store/prefsStore';
-import { cardShadow, colors, fonts, radius } from '@/src/theme/tokens';
+import { cardShadow, colors, fonts, radius, ripple } from '@/src/theme/tokens';
 import { scheduleTestAlert, requestNotificationPermission } from '@/src/utils/notifications';
 
 export default function NotificationsScreen() {
@@ -111,9 +111,7 @@ export default function NotificationsScreen() {
       >
         <View style={styles.card}>
           <View style={styles.row}>
-            <View style={styles.rowIcon}>
-              <Ionicons name="notifications-outline" size={20} color={colors.primary} />
-            </View>
+            <Ionicons name="notifications-outline" size={22} color={colors.primary} />
             <View style={styles.rowTexts}>
               <Text style={styles.rowTitle}>{strings.notifications.master}</Text>
               <Text style={styles.rowSubtitle}>
@@ -157,6 +155,7 @@ export default function NotificationsScreen() {
 
         <Pressable
           onPress={() => void sendTest()}
+          android_ripple={{ color: ripple.neutral }}
           disabled={!notificationsEnabled}
           accessibilityRole="button"
           accessibilityLabel={`${strings.notifications.test}. ${strings.notifications.testSubtitle}`}
@@ -167,9 +166,7 @@ export default function NotificationsScreen() {
             pressed && styles.pressed,
           ]}
         >
-          <View style={styles.rowIcon}>
-            <Ionicons name="paper-plane-outline" size={20} color={colors.primary} />
-          </View>
+          <Ionicons name="paper-plane-outline" size={22} color={colors.primary} />
           <View style={styles.rowTexts}>
             <Text style={styles.rowTitle}>{strings.notifications.test}</Text>
             <Text style={styles.rowSubtitle}>{strings.notifications.testSubtitle}</Text>
@@ -211,14 +208,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 10,
-  },
-  rowIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#EAF2FF',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   rowTexts: {
     flex: 1,
